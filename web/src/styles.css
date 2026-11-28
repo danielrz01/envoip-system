@@ -498,7 +498,7 @@ td.row-actions { white-space: nowrap; }
 
 /* ---------- Menú en móvil: panel a pantalla completa, translúcido, entrada escalonada ---------- */
 .mobilebar, .menu-close { display: none; }
-@media (max-width: 860px) {
+@media (max-width: 4000px) {
   .shell { grid-template-columns: 1fr; }
   .mobilebar {
     display: flex; position: sticky; top: 0; z-index: 60; align-items: center; justify-content: space-between;
@@ -655,3 +655,21 @@ td.row-actions { white-space: nowrap; }
 
 /* ===== D10: «Tu día» oculta mientras hay una ficha en pantalla ===== */
 .agent-grid:has(.lead-card) .card:not(.lead-card):has(.kpis-sm) { display: none; }
+
+
+/* ===== D11: Barra del agente estados más compacta ===== */
+.agentbar {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  min-height: 56px;
+  box-sizing: border-box;
+}
+
+/* L1: quitar el texto «Entra con tu usuario y contraseña de Vicidial.» del login */
+.login-card > p { display: none; }
+
+/* ===== A2: menos margen lateral y sin tope de ancho (solo pantallas de más de 760 px) ===== */
+@media (min-width: 761px) { .page { padding: 20px 16px 40px; max-width: none; } }
+
+/* ===== C4: ocultar el pie de página (créditos) ===== */
+.footer { display: none; }
