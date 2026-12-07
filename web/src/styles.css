@@ -673,3 +673,10 @@ td.row-actions { white-space: nowrap; }
 
 /* ===== C4: ocultar el pie de página (créditos) ===== */
 .footer { display: none; }
+
+
+/* Pestañas de la ficha del agente: aspecto de pestaña (subrayado) en vez de botones. Solo dentro de .lead-card */
+.lead-card .segmented { background: none; padding: 0; gap: 4px; border-radius: 0; }
+.lead-card .segmented button { background: none; border-radius: 8px 8px 0 0; padding: 8px 14px; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 600; }
+.lead-card .segmented button:hover { color: var(--text); background: var(--surface-2); }
+.lead-card .segmented button.on { background: none; box-shadow: none; color: var(--primary); border-bottom-color: var(--primary); }

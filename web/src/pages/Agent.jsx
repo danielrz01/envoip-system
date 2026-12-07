@@ -302,7 +302,7 @@ function Console({ data, refresh, fetchedAt, error, onChangeCampaign }) {
       <div className="agent-grid">
         <div className="col">
           {hasLead ? (
-            <LeadCard lead={lead} run={run} busy={busy} />
+            <LeadCard lead={lead} history={history} run={run} busy={busy} />
           ) : (
             <>
               <Card>
@@ -320,7 +320,7 @@ function Console({ data, refresh, fetchedAt, error, onChangeCampaign }) {
               <RecentCalls act={act} busy={busy} />
             </>
           )}
-          {hasLead && <HistoryCard history={history} lead={lead} />}
+        
         </div>
         <div className="col">
           {hasLead ? (
@@ -541,7 +541,7 @@ function AudioBanner({ campaignId }) {
   );
 }
 
-function LeadCard({ lead, run, busy }) {
+function LeadCard({ lead, history, run, busy }) {
   const t = useT();
   const [form, setForm] = useState(lead);
   const [tab, setTab] = useState('ficha');
@@ -552,7 +552,7 @@ function LeadCard({ lead, run, busy }) {
     if (leadId.current !== lead.lead_id) {
       leadId.current = lead.lead_id;
       setForm(lead);
-      setTab('ficha');
+      setTab('ficha');  
     }
   }, [lead]);
 
@@ -576,12 +576,14 @@ function LeadCard({ lead, run, busy }) {
       }
       actions={
         <>
-          {sms?.enabled && (
-            <div className="segmented" role="tablist">
-              <button role="tab" aria-selected={tab === 'ficha'} className={tab === 'ficha' ? 'on' : ''} onClick={() => setTab('ficha')}>{t('Ficha')}</button>
+          <div className="segmented" role="tablist">
+            <button role="tab" aria-selected={tab === 'ficha'} className={tab === 'ficha' ? 'on' : ''} onClick={() => setTab('ficha')}>{t('Ficha')}</button>
+            <button role="tab" aria-selected={tab === 'hist'} className={tab === 'hist' ? 'on' : ''} onClick={() => setTab('hist')}>🕘 {t('Historial')}</button>
+            {sms?.enabled && (
               <button role="tab" aria-selected={tab === 'sms'} className={tab === 'sms' ? 'on' : ''} onClick={() => setTab('sms')}>💬 {t('Mensajes')}</button>
-            </div>
-          )}
+            )}
+            <button role="tab" aria-selected={tab === 'form'} className={tab === 'form' ? 'on' : ''} onClick={() => setTab('form')}>📋 {t('Formulario')}</button>
+          </div>
           {tab === 'ficha' && changed.length > 0 && (
             <>
               <button className="btn btn-ghost btn-sm" onClick={() => setForm(lead)}>{t('Descartar')}</button>
@@ -591,7 +593,7 @@ function LeadCard({ lead, run, busy }) {
         </>
       }
     >
-      {tab === 'sms' ? <SmsThread leadId={lead.lead_id} leadName={lead.first_name || ''} compact /> : <>
+      {tab === 'hist' ? <HistoryCard history={history} /> : tab === 'form' ? <FormPanel lead={lead} /> : tab === 'sms' ? <SmsThread leadId={lead.lead_id} leadName={lead.first_name || ''} compact /> : <>
       {FIELD_GROUPS.map(([group, fields]) => (
         <fieldset className="fgroup" key={group}>
           <legend>{t(group)}</legend>
@@ -611,6 +613,29 @@ function LeadCard({ lead, run, busy }) {
       </label>
       </>}
     </Card>
+  );
+}
+
+
+// Pestaña «Formulario»: aquí se embeberá Form.io. Mientras FORMIO_URL esté vacío solo muestra un aviso.
+const FORMIO_URL = ''; // Ej. futuro: 'http://localhost:3001/mi-formulario'
+
+function FormPanel({ lead }) {
+  if (!FORMIO_URL) {
+    return (
+      <div className="empty">
+        <div className="empty-icon" aria-hidden>📋</div>
+        <div className="empty-title">Formulario</div>
+        <div className="empty-text">Aquí se mostrará el formulario de Form.io.</div>
+      </div>
+    );
+  }
+  return (
+    <iframe
+      title="Formulario"
+      src={`${FORMIO_URL}?lead_id=${encodeURIComponent(lead.lead_id)}`}
+      style={{ width: '100%', height: 560, border: 0, borderRadius: 8 }}
+    />
   );
 }
 
